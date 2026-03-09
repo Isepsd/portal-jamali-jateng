@@ -1,0 +1,87 @@
+import React, { useState } from 'react';
+import { Col, Form, Row  } from 'react-bootstrap';
+import InputDate from '@app/components/Date/InputDate';
+import { useForm } from 'react-hook-form';
+import { yupResolver } from '@hookform/resolvers/yup';
+import * as Yup from 'yup';
+import FiltersForm from '@app/modules/Filters/FilterForm';
+import FilterActionButton from '@app/modules/Filters/FilterActionButton';
+
+import moment from 'moment';
+// import { timeFormSelect } from '@app/helper/time.helper';
+
+export default function RCKinFilter() {
+  const [loading, setLoading] = useState<boolean>(false);
+  const [dataParams, setDataParams] = useState<any>();
+
+
+  
+
+  /** FORM  HANDLE */
+  const validationSchema = Yup.object().shape({
+
+    tahun: Yup.string().nullable(),
+ 
+  });
+
+  const [formModel] = useState<any>({
+  
+    tahun: moment().format("YYYY") ,
+
+  });
+
+  const { handleSubmit, setValue, setError, register, formState } =
+    useForm({
+      resolver: yupResolver(validationSchema),
+      defaultValues: formModel,
+    });
+  const { errors }: any = formState || {};
+
+
+  /** SUBMIT FORM HANDLING */
+  const onSubmitForm = (data: any) => {
+    let params = { ...data }; 
+    setDataParams(() => params);
+  };
+  
+
+  // console.log('errors', errors);
+  return (
+    <>
+      <FiltersForm
+        setError={setError}
+        setValue={setValue}
+        dataParams={dataParams}
+        onLoading={setLoading}
+        fields={{
+    
+          tahun: moment().format("YYYY") ,
+         
+        }}
+      >
+        <Form noValidate onSubmit={handleSubmit(onSubmitForm)}>
+          <Row>
+          <Col md={1}  className="">
+          <Form.Group className='mb-2'>
+                  <Form.Label>Tahun</Form.Label>
+                  <InputDate 
+                  errors={errors} register={register} 
+                  type="year" 
+                  fieldName="tahun" 
+           
+                  />
+                </Form.Group>
+            </Col>
+          
+            <Col md={2} className='mt-2'>
+              <FilterActionButton
+                className='justify-content-start'
+                loading={loading}
+              />
+            </Col>
+          </Row>
+        </Form>
+      </FiltersForm>
+    </>
+  );
+}

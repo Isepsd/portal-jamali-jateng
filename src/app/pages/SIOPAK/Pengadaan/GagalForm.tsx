@@ -1,0 +1,95 @@
+import React, { useState } from 'react';
+// import { Form, Modal, Alert } from 'react-bootstrap';
+import { Form, Modal } from 'react-bootstrap';
+import { useForm } from 'react-hook-form';
+import { yupResolver } from '@hookform/resolvers/yup';
+import * as Yup from 'yup';
+
+import ButtonCancel from '@app/components/Button/ButtonCancel';
+import FormData from '@app/modules/Form/FormData';
+// import { PengadaanField, IPengadaan } from '@app/interface/master-data/pengadaan_tambah.interface';
+
+import { API_PATH } from '@app/services/_path.service';
+// import moment from 'moment';
+import Button from '@app/components/Button/Button';
+
+export default function GagalForm({ handleClose, isAlreadyPosted,isAlreadyGangguanID }: any) {
+  const [loading, setLoading] = useState<boolean>(false);
+  const [dataParams, setDataParams] = useState<any>();
+
+  const validationSchema = Yup.object().shape({
+    status: Yup.string().nullable(),
+    // tanggal_Gagal: Yup.string().nullable(),
+    // status_pekerjaan: Yup.string().nullable()
+
+  });
+
+  // const formModel: any = {
+  //   status: '',
+  //   // tanggal_Gagal: '',
+  //   // status_pekerjaan: '',
+  // };
+
+    const [formModel] = useState<any>({});
+
+  const {
+    handleSubmit,
+    setValue,
+    setError,
+    // formState,
+  } = useForm({
+    resolver: yupResolver(validationSchema),
+    defaultValues: formModel,
+  });
+  // const { errors }: any = formState;
+  const onSubmitForm = (data: any) => {
+    data.id = isAlreadyGangguanID
+    if (isAlreadyPosted === 4) {
+      alert('Data yang sudah gagal tidak bisa digagalkan kembali.');
+      return;
+    }
+
+    // Jika konfirmasi diperlukan, tampilkan pesan konfirmasi sebelum melanjutkan
+    // if (isAlreadyPosted === 1) {
+
+      data.status = '4';
+      // data.status_pekerjaan = 'USULAN PEKERJAAN';
+      // data.tanggal_Gagal = moment().utcOffset(7).format('YYYY-MM-DD HH:mm:ss');
+      setDataParams(data);
+
+      handleClose();
+    // }
+  };
+
+  return (
+    <>
+
+      {/* {(isAlreadyPosted === 1) && ( */}
+        <FormData
+          setError={setError}
+          setValue={setValue}
+          dataParams={dataParams}
+          fields={{status:null}}
+          path={API_PATH().master.siopak.pengadaan}
+          customLabel="hide"
+          ids='ids'
+          isModal
+          onLoading={setLoading}
+        >
+          <Form noValidate onSubmit={handleSubmit(onSubmitForm)} className="px-4 py-3">
+            <p className="text-center mb-4 fs-5 fw-bold text-primary">
+              Apakah Anda yakin ingin digagalkan?
+            </p>
+
+            <Modal.Footer className="d-flex justify-content-center">
+              <Button type="submit" variant="primary" isLoading={loading}>
+                Simpan
+              </Button>
+              <ButtonCancel type="modal" onClick={handleClose} variant="danger" />
+            </Modal.Footer>
+          </Form>
+        </FormData>
+      {/* )} */}
+    </>
+  );
+}
